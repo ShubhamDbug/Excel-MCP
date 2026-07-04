@@ -59,20 +59,18 @@ Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 ```sh
 git clone <this-repo>
 cd Excel-MCP
-uv sync
+uv sync                 # add --extra com on Windows for the Excel bridge
 ```
 
-### Claude Code
+Then register the server with your client. Quick versions:
 
 ```sh
+# Claude Code (add --scope user to make it global)
 claude mcp add excel -- uv --directory C:/path/to/Excel-MCP run excel-mcp
 ```
 
-### VS Code (GitHub Copilot)
-
-Add to `.vscode/mcp.json`:
-
 ```json
+// VS Code GitHub Copilot: .vscode/mcp.json (workspace) or user mcp.json (global)
 {
   "servers": {
     "excel": {
@@ -83,13 +81,7 @@ Add to `.vscode/mcp.json`:
 }
 ```
 
-### GitHub Copilot CLI
-
-```sh
-copilot mcp add excel -- uv --directory C:/path/to/Excel-MCP run excel-mcp
-```
-
-(Or edit its MCP config file with the same `command`/`args` shape as the VS Code block above.)
+For GitHub Copilot CLI, global installs, installing the server as a standalone `excel-mcp` command, and troubleshooting, see **[CLIENT_SETUP.md](CLIENT_SETUP.md)**.
 
 ## Notes & limitations
 
