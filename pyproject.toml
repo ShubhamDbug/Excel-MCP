@@ -1,6 +1,6 @@
 [project]
 name = "excel-mcp"
-version = "0.3.0"
+version = "0.4.0"
 description = "MCP server that lets AI clients read, write, and format Excel workbooks"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -8,6 +8,9 @@ dependencies = [
     "mcp[cli]>=1.2.0",
     "openpyxl>=3.1.0",
 ]
+
+[project.optional-dependencies]
+com = ["pywin32>=306; sys_platform == 'win32'"]
 
 [project.scripts]
 excel-mcp = "excel_mcp.server:main"

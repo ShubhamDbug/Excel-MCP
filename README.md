@@ -30,12 +30,18 @@ Ranges use A1 notation, optionally sheet-qualified: `A1`, `A1:C10`, `Sheet1!A1:C
 | Formatting | `set_font`, `set_fill_color`, `set_borders`, `set_alignment`, `set_number_format`, `set_column_width`, `set_row_height`, `auto_fit_columns`, `merge_cells`, `unmerge_cells`, `freeze_panes`, `format_as_table`, `apply_conditional_formatting`, `apply_style_preset`, `get_cell_format` |
 | Formulas | `set_formula`, `fill_formula`, `get_formula`, `define_named_range`, `list_named_ranges`, `delete_named_range` |
 | Analysis | `add_data_validation`, `sort_range`, `set_auto_filter`, `remove_duplicates` |
+| Charts | `add_chart`, `list_charts`, `delete_chart` |
+| Calculation | `recalculate_workbook`, `read_calculated_range` (Windows + Excel, see below) |
 
 Formatting highlights: colors accept hex (`#FF0000`) or names (`red`, `light_blue`, `dark_blue`, ...); number formats accept aliases (`currency`, `percent`, `date`, ...) or raw Excel codes; `format_as_table` applies native Excel table styles; `apply_conditional_formatting` supports color scales, data bars, cell-value rules, and formula rules; `apply_style_preset` styles common patterns (`header`, `zebra`, `title`, `total_row`, `highlight`) in one call.
 
 Formulas & analysis highlights: `fill_formula` adjusts relative references across a range like Excel's fill handle; `add_data_validation` builds dropdowns and numeric/date/length rules; `sort_range` and `remove_duplicates` match Excel's ordering and case-insensitive comparison.
 
-Roadmap: charts, images, comments, CSV/JSON import-export, and an optional Windows COM bridge for live-Excel control and formula recalculation.
+Charts: bar, horizontal bar, line, pie, scatter, and area charts with titles, axis labels, and positioning anywhere in the workbook.
+
+Calculation: `recalculate_workbook` drives a hidden desktop Excel instance to compute formulas and cache the results in the file; `read_calculated_range` then returns computed values instead of formula text. Requires Windows with Microsoft Excel — install the bridge with `uv sync --extra com`. On other machines these two tools return guidance instead of failing silently.
+
+Roadmap: comments, hyperlinks, images, CSV/JSON import-export, sheet protection, and fuller live-Excel control.
 
 ## Setup
 
@@ -78,8 +84,9 @@ copilot mcp add excel -- uv --directory C:/path/to/Excel-MCP run excel-mcp
 
 ## Notes & limitations
 
-- Formulas are **stored, not calculated** — openpyxl writes formula text; Excel evaluates it on next open. Formula recalculation arrives with the planned COM bridge.
-- `read_range` caps responses at 10,000 cells and returns a `next_range` cursor for paging through big sheets.
+- Formulas are **stored, not calculated** by the file engine — openpyxl writes formula text; Excel evaluates it on next open. Use `recalculate_workbook` (Windows + Excel) to compute results on demand.
+- `read_range` caps responses at 10,000 cells and returns a `next_range` cursor for paging through big sheets; per-cell edits (formatting, clearing, replacing) are capped at 100,000 cells.
+- Charts created by this server round-trip through save/load. Workbooks authored in Excel may carry chart formatting details that openpyxl simplifies on resave.
 - `close_workbook` refuses to drop unsaved changes unless `discard_changes=true`.
 
 ## Development

@@ -215,11 +215,16 @@ wheels = [
 
 [[package]]
 name = "excel-mcp"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "mcp", extra = ["cli"] },
     { name = "openpyxl" },
+]
+
+[package.optional-dependencies]
+com = [
+    { name = "pywin32", marker = "sys_platform == 'win32'" },
 ]
 
 [package.dev-dependencies]
@@ -231,7 +236,9 @@ dev = [
 requires-dist = [
     { name = "mcp", extras = ["cli"], specifier = ">=1.2.0" },
     { name = "openpyxl", specifier = ">=3.1.0" },
+    { name = "pywin32", marker = "sys_platform == 'win32' and extra == 'com'", specifier = ">=306" },
 ]
+provides-extras = ["com"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=8.0.0" }]

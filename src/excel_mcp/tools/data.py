@@ -26,6 +26,24 @@ def _read_values(rng) -> list[list]:
     ]
 
 
+def apply_read_cap(rng) -> tuple[bool, str | None]:
+    """Truncate rng in place to MAX_CELLS_PER_READ rows.
+
+    Returns (truncated, next_range) where next_range continues the read.
+    """
+    if rng.cell_count <= MAX_CELLS_PER_READ:
+        return False, None
+    n_cols = rng.max_col - rng.min_col + 1
+    rows_allowed = max(1, MAX_CELLS_PER_READ // n_cols)
+    capped_max_row = rng.min_row + rows_allowed - 1
+    next_range = (
+        f"{rng.sheet.title}!{get_column_letter(rng.min_col)}{capped_max_row + 1}"
+        f":{get_column_letter(rng.max_col)}{rng.max_row}"
+    )
+    rng.max_row = capped_max_row
+    return True, next_range
+
+
 @mcp.tool()
 def read_cell(session_id: str, cell: str) -> dict:
     """Read one cell's value. cell is A1 notation, e.g. 'B2' or 'Sheet1!B2'.
@@ -63,21 +81,7 @@ def read_range(session_id: str, range: str) -> dict:
     """
     wb = manager.get(session_id).workbook
     rng = parse_range(wb, range)
-
-    truncated = False
-    next_range = None
-    max_row = rng.max_row
-    n_cols = rng.max_col - rng.min_col + 1
-    if rng.cell_count > MAX_CELLS_PER_READ:
-        rows_allowed = max(1, MAX_CELLS_PER_READ // n_cols)
-        max_row = rng.min_row + rows_allowed - 1
-        truncated = True
-        next_range = (
-            f"{rng.sheet.title}!{get_column_letter(rng.min_col)}{max_row + 1}"
-            f":{get_column_letter(rng.max_col)}{rng.max_row}"
-        )
-        rng.max_row = max_row
-
+    truncated, next_range = apply_read_cap(rng)
     result = {"range": rng.a1, "values": _read_values(rng), "truncated": truncated}
     if next_range:
         result["next_range"] = next_range
