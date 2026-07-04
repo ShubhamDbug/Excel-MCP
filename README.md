@@ -31,7 +31,12 @@ Ranges use A1 notation, optionally sheet-qualified: `A1`, `A1:C10`, `Sheet1!A1:C
 | Formulas | `set_formula`, `fill_formula`, `get_formula`, `define_named_range`, `list_named_ranges`, `delete_named_range` |
 | Analysis | `add_data_validation`, `sort_range`, `set_auto_filter`, `remove_duplicates` |
 | Charts | `add_chart`, `list_charts`, `delete_chart` |
+| Annotations | `add_comment`, `get_comments`, `delete_comment`, `set_hyperlink`, `remove_hyperlink` |
+| Transfer | `import_csv`, `export_csv`, `export_json` |
+| Images | `insert_image`, `list_images`, `delete_image` |
+| Protection | `protect_sheet`, `unprotect_sheet`, `set_cell_locked` |
 | Calculation | `recalculate_workbook`, `read_calculated_range` (Windows + Excel, see below) |
+| Live Excel | `open_in_excel`, `export_pdf`, `run_macro` (Windows + Excel, see below) |
 
 Formatting highlights: colors accept hex (`#FF0000`) or names (`red`, `light_blue`, `dark_blue`, ...); number formats accept aliases (`currency`, `percent`, `date`, ...) or raw Excel codes; `format_as_table` applies native Excel table styles; `apply_conditional_formatting` supports color scales, data bars, cell-value rules, and formula rules; `apply_style_preset` styles common patterns (`header`, `zebra`, `title`, `total_row`, `highlight`) in one call.
 
@@ -39,9 +44,13 @@ Formulas & analysis highlights: `fill_formula` adjusts relative references acros
 
 Charts: bar, horizontal bar, line, pie, scatter, and area charts with titles, axis labels, and positioning anywhere in the workbook.
 
-Calculation: `recalculate_workbook` drives a hidden desktop Excel instance to compute formulas and cache the results in the file; `read_calculated_range` then returns computed values instead of formula text. Requires Windows with Microsoft Excel — install the bridge with `uv sync --extra com`. On other machines these two tools return guidance instead of failing silently.
+Annotations & transfer: cell comments with authors; external and internal (`#Sheet2!A1`) hyperlinks styled like Excel's; CSV import with automatic number typing; CSV/JSON export of any range or whole sheets.
 
-Roadmap: comments, hyperlinks, images, CSV/JSON import-export, sheet protection, and fuller live-Excel control.
+Images & protection: embed png/jpg/gif/bmp pictures with proportional resizing; protect sheets (optionally with a password), unlocking chosen cells first with `set_cell_locked`.
+
+Excel bridge (Windows + Microsoft Excel, `uv sync --extra com`): `recalculate_workbook` drives a hidden Excel instance to compute formulas and cache the results, then `read_calculated_range` returns computed values instead of formula text; `export_pdf` prints a sheet or workbook to PDF; `open_in_excel` pops the file open in a visible window for the user; `run_macro` executes VBA in `.xlsm` files and reloads the session with the macro's changes. On machines without Excel these tools return setup guidance instead of failing silently.
+
+Roadmap: pivot tables, workbook-level protection, richer chart styling.
 
 ## Setup
 

@@ -16,21 +16,27 @@ from .errors import InvalidPathError, SessionNotFoundError, UnsavedChangesError
 ALLOWED_SUFFIXES = {".xlsx", ".xlsm"}
 
 
-def _validate_path(raw: str, must_exist: bool) -> Path:
+def validate_file_path(raw: str, suffixes: set[str], must_exist: bool) -> Path:
+    """Validate an absolute file path with one of the given extensions."""
     path = Path(raw).expanduser()
     if not path.is_absolute():
         raise InvalidPathError(
             f"Path '{raw}' must be absolute (e.g. C:\\Users\\me\\book.xlsx)."
         )
-    if path.suffix.lower() not in ALLOWED_SUFFIXES:
+    if path.suffix.lower() not in suffixes:
         raise InvalidPathError(
-            f"Unsupported file type '{path.suffix}'. Supported: .xlsx, .xlsm"
+            f"Unsupported file type '{path.suffix}'. Supported: "
+            f"{', '.join(sorted(suffixes))}"
         )
     if must_exist and not path.is_file():
         raise InvalidPathError(f"File not found: {path}")
     if not must_exist and not path.parent.is_dir():
         raise InvalidPathError(f"Directory does not exist: {path.parent}")
     return path
+
+
+def _validate_path(raw: str, must_exist: bool) -> Path:
+    return validate_file_path(raw, ALLOWED_SUFFIXES, must_exist)
 
 
 @dataclass
@@ -51,7 +57,8 @@ class SessionManager:
 
     def open(self, raw_path: str) -> Session:
         path = _validate_path(raw_path, must_exist=True)
-        wb = load_workbook(path)
+        # keep_vba preserves macros; without it, saving an .xlsm strips them
+        wb = load_workbook(path, keep_vba=path.suffix.lower() == ".xlsm")
         session = Session(self._new_id(), wb, path)
         self._sessions[session.session_id] = session
         return session

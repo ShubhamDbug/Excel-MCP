@@ -8,6 +8,7 @@ guidance on machines without Excel.
 """
 
 import sys
+from contextlib import contextmanager
 
 from openpyxl import load_workbook
 
@@ -22,9 +23,9 @@ def _com_modules():
     """Return (pythoncom, win32com.client), or raise with setup guidance."""
     if sys.platform != "win32":
         raise ExcelMCPError(
-            "Formula recalculation needs Microsoft Excel on Windows; this "
-            "server is running on a different OS. Formulas are still stored "
-            "correctly and Excel will calculate them when the file is opened."
+            "This tool needs Microsoft Excel on Windows; this server is "
+            "running on a different OS. Formulas are still stored correctly "
+            "and Excel will calculate them when the file is opened."
         )
     try:
         import pythoncom
@@ -35,6 +36,29 @@ def _com_modules():
             "uv sync --extra com"
         ) from None
     return pythoncom, win32com.client
+
+
+@contextmanager
+def hidden_excel():
+    """A hidden, isolated Excel COM instance that is always cleaned up."""
+    pythoncom, com_client = _com_modules()
+    pythoncom.CoInitialize()
+    try:
+        try:
+            excel = com_client.DispatchEx("Excel.Application")
+        except Exception as e:
+            raise ExcelMCPError(
+                f"Could not start Excel via COM ({e}). "
+                "Is Microsoft Excel installed on this machine?"
+            ) from None
+        excel.Visible = False
+        excel.DisplayAlerts = False
+        try:
+            yield excel
+        finally:
+            excel.Quit()
+    finally:
+        pythoncom.CoUninitialize()
 
 
 @mcp.tool()
@@ -48,29 +72,14 @@ def recalculate_workbook(session_id: str) -> dict:
     keeps formulas as text; only the file on disk gains cached results.
     Requires Microsoft Excel on Windows (uv sync --extra com).
     """
-    pythoncom, com_client = _com_modules()
+    _com_modules()  # fail fast with guidance before touching the file
     session = manager.save(session_id)  # Excel must see the latest edits
 
-    pythoncom.CoInitialize()
-    try:
-        try:
-            excel = com_client.DispatchEx("Excel.Application")
-        except Exception as e:
-            raise ExcelMCPError(
-                f"Could not start Excel via COM ({e}). "
-                "Is Microsoft Excel installed on this machine?"
-            ) from None
-        excel.Visible = False
-        excel.DisplayAlerts = False
-        try:
-            wb = excel.Workbooks.Open(str(session.path))
-            excel.CalculateFullRebuild()
-            wb.Save()
-            wb.Close(SaveChanges=False)
-        finally:
-            excel.Quit()
-    finally:
-        pythoncom.CoUninitialize()
+    with hidden_excel() as excel:
+        wb = excel.Workbooks.Open(str(session.path))
+        excel.CalculateFullRebuild()
+        wb.Save()
+        wb.Close(SaveChanges=False)
 
     return {
         "recalculated": str(session.path),

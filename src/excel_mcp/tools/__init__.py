@@ -2,13 +2,18 @@
 
 from . import (  # noqa: F401
     analysis,
+    annotations,
     calc,
     charts,
     data,
     formatting,
     formulas,
+    images,
+    live,
+    protection,
     search,
     sheets,
     structure,
+    transfer,
     workbook,
 )
