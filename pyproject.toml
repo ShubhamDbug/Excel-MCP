@@ -1,6 +1,6 @@
 [project]
 name = "excel-mcp"
-version = "0.2.0"
+version = "0.3.0"
 description = "MCP server that lets AI clients read, write, and format Excel workbooks"
 readme = "README.md"
 requires-python = ">=3.11"

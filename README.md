@@ -28,10 +28,14 @@ Ranges use A1 notation, optionally sheet-qualified: `A1`, `A1:C10`, `Sheet1!A1:C
 | Structure | `insert_rows`, `insert_columns`, `delete_rows`, `delete_columns` |
 | Search | `find_in_workbook`, `replace_in_range` |
 | Formatting | `set_font`, `set_fill_color`, `set_borders`, `set_alignment`, `set_number_format`, `set_column_width`, `set_row_height`, `auto_fit_columns`, `merge_cells`, `unmerge_cells`, `freeze_panes`, `format_as_table`, `apply_conditional_formatting`, `apply_style_preset`, `get_cell_format` |
+| Formulas | `set_formula`, `fill_formula`, `get_formula`, `define_named_range`, `list_named_ranges`, `delete_named_range` |
+| Analysis | `add_data_validation`, `sort_range`, `set_auto_filter`, `remove_duplicates` |
 
 Formatting highlights: colors accept hex (`#FF0000`) or names (`red`, `light_blue`, `dark_blue`, ...); number formats accept aliases (`currency`, `percent`, `date`, ...) or raw Excel codes; `format_as_table` applies native Excel table styles; `apply_conditional_formatting` supports color scales, data bars, cell-value rules, and formula rules; `apply_style_preset` styles common patterns (`header`, `zebra`, `title`, `total_row`, `highlight`) in one call.
 
-Roadmap: formulas & analysis (validation, sort, filter, named ranges), charts, and an optional Windows COM bridge for live-Excel control and formula recalculation.
+Formulas & analysis highlights: `fill_formula` adjusts relative references across a range like Excel's fill handle; `add_data_validation` builds dropdowns and numeric/date/length rules; `sort_range` and `remove_duplicates` match Excel's ordering and case-insensitive comparison.
+
+Roadmap: charts, images, comments, CSV/JSON import-export, and an optional Windows COM bridge for live-Excel control and formula recalculation.
 
 ## Setup
 
