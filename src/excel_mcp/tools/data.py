@@ -6,7 +6,7 @@ from openpyxl.utils import get_column_letter
 
 from ..app import mcp
 from ..errors import ExcelMCPError
-from ..ranges import parse_range, parse_single_cell, resolve_sheet
+from ..ranges import ensure_max_cells, parse_range, parse_single_cell, resolve_sheet
 from ..session import manager
 
 MAX_CELLS_PER_READ = 10_000
@@ -20,15 +20,9 @@ def _to_json_value(value):
 
 
 def _read_values(rng) -> list[list]:
-    ws = rng.sheet
     return [
         [_to_json_value(cell.value) for cell in row]
-        for row in ws.iter_rows(
-            min_row=rng.min_row,
-            max_row=rng.max_row,
-            min_col=rng.min_col,
-            max_col=rng.max_col,
-        )
+        for row in rng.iter_rows()
     ]
 
 
@@ -167,10 +161,8 @@ def clear_range(session_id: str, range: str) -> dict:
     """Clear values (not formatting) from every cell in a range."""
     session = manager.get(session_id)
     rng = parse_range(session.workbook, range)
-    for row in rng.sheet.iter_rows(
-        min_row=rng.min_row, max_row=rng.max_row,
-        min_col=rng.min_col, max_col=rng.max_col,
-    ):
+    ensure_max_cells(rng)
+    for row in rng.iter_rows():
         for cell in row:
             cell.value = None
     session.dirty = True

@@ -76,3 +76,8 @@ def test_replace_skips_numbers_and_formulas(session_id):
     assert result["cells_changed"] == 0  # '40' is a number, formula untouched
     assert read_cell(session_id, "Data!B4")["value"] == 40
     assert read_cell(session_id, "Data!D1")["value"] == "=SUM(B2:B4)"
+
+
+def test_replace_whole_grid_rejected(session_id):
+    with pytest.raises(ExcelMCPError, match="cell limit"):
+        replace_in_range(session_id, "A1:XFD1048576", "a", "b")

@@ -6,7 +6,7 @@ from openpyxl.utils import get_column_letter
 
 from ..app import mcp
 from ..errors import ExcelMCPError
-from ..ranges import parse_range, resolve_sheet
+from ..ranges import ensure_max_cells, parse_range, resolve_sheet
 from ..session import manager
 
 MAX_MATCHES = 500
@@ -79,13 +79,11 @@ def replace_in_range(
     """
     session = manager.get(session_id)
     rng = parse_range(session.workbook, range)
+    ensure_max_cells(rng)
     pattern = _compile(find, regex, match_case)
 
     replaced = 0
-    for row in rng.sheet.iter_rows(
-        min_row=rng.min_row, max_row=rng.max_row,
-        min_col=rng.min_col, max_col=rng.max_col,
-    ):
+    for row in rng.iter_rows():
         for cell in row:
             if not isinstance(cell.value, str) or cell.value.startswith("="):
                 continue

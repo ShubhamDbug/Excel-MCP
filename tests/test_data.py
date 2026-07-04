@@ -123,3 +123,8 @@ def test_quoted_sheet_name(session_id, tmp_path):
     add_sheet(session_id, "My Sheet")
     write_cell(session_id, "'My Sheet'!A1", 7)
     assert read_cell(session_id, "'My Sheet'!A1")["value"] == 7
+
+
+def test_clear_range_whole_grid_rejected(session_id):
+    with pytest.raises(ExcelMCPError, match="cell limit"):
+        clear_range(session_id, "A1:XFD1048576")
