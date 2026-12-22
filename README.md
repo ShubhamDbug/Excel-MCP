@@ -4,6 +4,8 @@ See the [tool reference](docs/TOOLS.md) for all 84 calls, example arguments, res
 
 Local stdio MCP server for Excel workbooks. It keeps the original file-based tools for workbook creation, reading, formatting, formulas, charts, validation, search, images, PDF export and macros. It adds reversible edits and direct live editing of workbooks already open in Microsoft Excel on Windows.
 
+See [Adding a tool](CONTRIBUTING.md), [agent instructions](AGENTS.md) and the [final schema QA results](docs/FINAL-QA.md).
+
 ## Workflows
 
 **File editing:** `open_workbook(path)` (or `create_workbook(path)`) → use tools with the returned `session_id` → `save_workbook(session_id)` → `close_workbook(session_id)`. Every successful editing call records an undo point. Use `undo_change`, `redo_change`, or `history_status`. History holds up to 20 changes per session and is lost when the server stops. Undo after a save restores the earlier file contents where the file previously existed.

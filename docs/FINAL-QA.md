@@ -1,0 +1,92 @@
+# Excel Next 0.2.0 schema QA
+
+The local stdio server exposed the same 84 tool names as the connected client. Across two runs, 94 calls passed input schema validation, 93 returned success and one deliberately rejected VBA on an .xlsx file. A separate opt-in call to QA_Add in a trusted .xlsm returned 42 for 41. All 84 tools had a successful scenario. Only two tools declared output schemas. The client checked those schemas whenever applicable. A successful response alone does not prove every side effect.
+
+The client checked file edit, undo and redo values of 5, 2 and 5, recalculated results of 2, 10 and 16, a PDF signature, and live values of 12 and 24 before undo and after redo. Undo restored both live cells to blank. The reference audit checked 267 parameter descriptions, schema validity, examples and three negative calls. See [repeat instructions](REGISTRY-QA.md). Times below are individual observations in seconds, not performance targets.
+
+| Tool | Successful calls | First successful call (s) |
+|---|---:|---:|
+| `add_chart` | 1 | 0.032 |
+| `add_comment` | 1 | 0.027 |
+| `add_data_validation` | 1 | 0.039 |
+| `add_sheet` | 1 | 0.026 |
+| `append_rows` | 1 | 0.017 |
+| `apply_conditional_formatting` | 1 | 0.03 |
+| `apply_style_preset` | 1 | 0.029 |
+| `auto_fit_columns` | 1 | 0.027 |
+| `clear_range` | 1 | 0.023 |
+| `close_workbook` | 3 | 0.003 |
+| `copy_sheet` | 1 | 0.046 |
+| `create_workbook` | 1 | 0.006 |
+| `define_named_range` | 1 | 0.024 |
+| `delete_chart` | 1 | 0.035 |
+| `delete_columns` | 1 | 0.024 |
+| `delete_comment` | 1 | 0.029 |
+| `delete_image` | 1 | 0.031 |
+| `delete_named_range` | 1 | 0.022 |
+| `delete_rows` | 1 | 0.024 |
+| `delete_sheet` | 1 | 0.03 |
+| `export_csv` | 1 | 0.031 |
+| `export_json` | 1 | 0.039 |
+| `export_pdf` | 1 | 1.391 |
+| `fill_formula` | 1 | 0.018 |
+| `find_in_workbook` | 1 | 0.003 |
+| `format_as_table` | 1 | 0.033 |
+| `freeze_panes` | 1 | 0.024 |
+| `get_cell_format` | 1 | 0.003 |
+| `get_comments` | 1 | 0.004 |
+| `get_formula` | 1 | 0.003 |
+| `get_used_range` | 1 | 0.002 |
+| `get_workbook_info` | 1 | 0.003 |
+| `history_status` | 1 | 0.003 |
+| `import_csv` | 1 | 0.032 |
+| `insert_columns` | 1 | 0.029 |
+| `insert_image` | 1 | 0.045 |
+| `insert_rows` | 1 | 0.026 |
+| `list_charts` | 1 | 0.006 |
+| `list_images` | 1 | 0.003 |
+| `list_named_ranges` | 1 | 0.003 |
+| `list_open_workbooks` | 1 | 0.006 |
+| `list_sheets` | 1 | 0.005 |
+| `live_connect` | 1 | 0.022 |
+| `live_disconnect` | 1 | 0.004 |
+| `live_read_range` | 4 | 0.02 |
+| `live_redo` | 1 | 0.031 |
+| `live_status` | 1 | 0.011 |
+| `live_undo` | 1 | 0.019 |
+| `live_write_range` | 1 | 0.045 |
+| `merge_cells` | 1 | 0.023 |
+| `open_in_excel` | 1 | 0.116 |
+| `open_workbook` | 2 | 0.009 |
+| `protect_sheet` | 1 | 0.032 |
+| `read_calculated_range` | 1 | 0.009 |
+| `read_cell` | 3 | 0.003 |
+| `read_range` | 1 | 0.003 |
+| `read_sheet` | 1 | 0.003 |
+| `recalculate_workbook` | 1 | 3.613 |
+| `redo_change` | 1 | 0.006 |
+| `remove_duplicates` | 1 | 0.024 |
+| `remove_hyperlink` | 1 | 0.024 |
+| `rename_sheet` | 1 | 0.03 |
+| `replace_in_range` | 1 | 0.017 |
+| `run_macro` | 1 | 3.438 |
+| `save_workbook` | 1 | 0.031 |
+| `save_workbook_as` | 1 | 0.071 |
+| `set_active_sheet` | 1 | 0.034 |
+| `set_alignment` | 1 | 0.024 |
+| `set_auto_filter` | 2 | 0.034 |
+| `set_borders` | 1 | 0.025 |
+| `set_cell_locked` | 1 | 0.028 |
+| `set_column_width` | 1 | 0.026 |
+| `set_fill_color` | 1 | 0.026 |
+| `set_font` | 1 | 0.025 |
+| `set_formula` | 1 | 0.016 |
+| `set_hyperlink` | 1 | 0.026 |
+| `set_number_format` | 1 | 0.025 |
+| `set_row_height` | 1 | 0.026 |
+| `sort_range` | 1 | 0.017 |
+| `undo_change` | 1 | 0.007 |
+| `unmerge_cells` | 1 | 0.022 |
+| `unprotect_sheet` | 1 | 0.03 |
+| `write_cell` | 1 | 0.015 |
+| `write_range` | 1 | 0.017 |

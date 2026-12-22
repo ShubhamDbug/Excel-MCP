@@ -30,7 +30,7 @@ build-backend = "hatchling.build"
 packages = ["src/excel_mcp"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/scripts", "/docs", "/README.md", "/SECURITY.md", "/CHANGELOG.md", "/pyproject.toml", "/uv.lock"]
+include = ["/src", "/tests", "/scripts", "/docs", "/README.md", "/SECURITY.md", "/CHANGELOG.md", "/AGENTS.md", "/CONTRIBUTING.md", "/pyproject.toml", "/uv.lock"]
 exclude = ["*.log", "*.jsonl", "*.pyc", "**/__pycache__/**"]
 
 [tool.pytest.ini_options]

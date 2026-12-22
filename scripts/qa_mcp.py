@@ -3,12 +3,24 @@ import asyncio, json, sys, tempfile
 from time import monotonic
 from pathlib import Path
 from PIL import Image
+from jsonschema import Draft202012Validator
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 async def run(c):
     await c.initialize()
-    schema={t.name:t.inputSchema for t in (await c.list_tools()).tools}
+    tools=(await c.list_tools()).tools
+    schema={t.name:t.inputSchema for t in tools}
+    assert len(schema)==len(tools) and schema, "Empty or duplicate registry"
+    validators={}
+    outputs={}
+    for t in tools:
+        Draft202012Validator.check_schema(t.inputSchema)
+        validators[t.name]=Draft202012Validator(t.inputSchema)
+        if t.outputSchema is not None:
+            Draft202012Validator.check_schema(t.outputSchema)
+            outputs[t.name]=Draft202012Validator(t.outputSchema)
+    print(f"Validating {len(schema)} input schemas and {len(outputs)} declared output schemas")
     root=Path(tempfile.mkdtemp(prefix='excel-next-qa-'))
     Path('artifacts').mkdir(exist_ok=True)
     log=Path('artifacts') / ('qa-'+root.name+'.jsonl')
@@ -19,10 +31,13 @@ async def run(c):
     def path(name): return str(root/name)
     async def call(n,**kw):
         args={k:v for k,v in ids.items() if k in schema[n]['properties']} | kw
+        validators[n].validate(args)
         start=monotonic()
         result=await c.call_tool(n,args)
         elapsed=round(monotonic()-start,3)
-        data=result.structuredContent or [x.text for x in result.content]
+        if not result.isError and n in outputs:
+            outputs[n].validate(result.structuredContent)
+        data=result.structuredContent if result.structuredContent is not None else [x.text for x in result.content]
         if not result.isError and isinstance(data,list) and len(data)==1:
             data=json.loads(data[0])
         if n=='create_workbook': assert 'session_id' in data
@@ -62,9 +77,9 @@ async def run(c):
     await call('open_workbook',path=path('sample.xlsx'))
     for n in 'list_open_workbooks get_workbook_info list_sheets read_sheet get_used_range'.split(): await call(n)
     await call('write_cell',cell='B2',value=5)
-    for n in 'history_status undo_change redo_change'.split():
+    for n,expected in [('history_status',5),('undo_change',2),('redo_change',5)]:
         await call(n)
-        await call('read_cell',cell='B2')
+        assert (await call('read_cell',cell='B2'))['value']==expected
     await call('append_rows',values=[['Z',8]])
     await call('sort_range',range='A1:B5',by_column='A',has_header=True)
     await call('remove_duplicates',range='A1:B5',has_header=True)
@@ -75,8 +90,9 @@ async def run(c):
     await call('fill_formula',range='C2:C4',formula='=B2*2')
     await call('get_formula',cell='C4')
     await call('recalculate_workbook')
-    await call('read_calculated_range',range='C2:C4')
+    assert (await call('read_calculated_range',range='C2:C4'))['values']==[[2],[10],[16]]
     await call('export_pdf',pdf_path=path('out.pdf'))
+    assert (root/'out.pdf').read_bytes().startswith(b'%PDF-')
     await call('run_macro',macro_name='QA_NoOp')
     await call('add_sheet',name='Temp')
     await call('rename_sheet',name='Temp',new_name='Scratch')
@@ -135,8 +151,9 @@ async def live(call,ids,target):
         addr=dict(sheet='Sheet',range='J2:K2' if '--text' in sys.argv else 'J1:K1')
         await call('live_read_range',**addr)
         await call('live_write_range',**addr,values=[['QA','Test']] if '--text' in sys.argv else [[12,'=J1*2']])
-        for n in ['live_undo','live_redo','live_disconnect']:
-            await call('live_read_range',**addr)
+        written=[['QA','Test']] if '--text' in sys.argv else [[12,24]]
+        for n,expected in [('live_undo',written),('live_redo',[[None,None]]),('live_disconnect',written)]:
+            assert (await call('live_read_range',**addr))['values']==expected
             await call(n)
 
 async def main():
