@@ -1,11 +1,11 @@
 [project]
-name = "excel-mcp"
-version = "0.5.0"
-description = "MCP server that lets AI clients read, write, and format Excel workbooks"
+name = "excel-mcp-next"
+version = "0.2.0"
+description = "Reversible Excel MCP with file and live editing"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "mcp[cli]>=1.2.0",
+    "mcp[cli]>=1.20,<2",
     "openpyxl>=3.1.0",
     "pillow>=10.0.0",
 ]
@@ -14,11 +14,12 @@ dependencies = [
 com = ["pywin32>=306; sys_platform == 'win32'"]
 
 [project.scripts]
-excel-mcp = "excel_mcp.server:main"
+excel-mcp-next = "excel_mcp.server:main"
 
 [dependency-groups]
 dev = [
     "pytest>=8.0.0",
+    "jsonschema>=4.20",
 ]
 
 [build-system]
@@ -27,6 +28,10 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/excel_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/scripts", "/docs", "/README.md", "/SECURITY.md", "/CHANGELOG.md", "/pyproject.toml", "/uv.lock"]
+exclude = ["*.log", "*.jsonl", "*.pyc", "**/__pycache__/**"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

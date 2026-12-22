@@ -1,15 +1,15 @@
-# Adding Excel MCP to your AI clients
+﻿# Adding Excel MCP to your AI clients
 
 How to register this server with GitHub Copilot (VS Code), GitHub Copilot CLI, and Claude Code — per-project or globally.
 
-Throughout this guide, replace `C:/Users/Hp/OneDrive/Desktop/Excel-MCP` with wherever you cloned the repo. Forward slashes work fine on Windows and avoid JSON escaping headaches.
+Throughout this guide, replace `C:/Projects/Excel-MCP` with wherever you cloned the repo. Forward slashes work fine on Windows and avoid JSON escaping headaches.
 
 ## The server command
 
 Every client launches the same thing — a stdio process:
 
 ```
-uv --directory C:/Users/Hp/OneDrive/Desktop/Excel-MCP run excel-mcp
+uv --directory C:/Projects/Excel-MCP run excel-mcp-next
 ```
 
 `--directory` pins uv to the project no matter what folder the client runs from, so this exact command works globally by construction. Run `uv sync` once first (add `--extra com` on Windows if you want formula recalculation, PDF export, and macros via desktop Excel).
@@ -19,11 +19,11 @@ uv --directory C:/Users/Hp/OneDrive/Desktop/Excel-MCP run excel-mcp
 If you'd rather not reference the project path in every client config, install the server onto your PATH:
 
 ```sh
-cd C:/Users/Hp/OneDrive/Desktop/Excel-MCP
+cd C:/Projects/Excel-MCP
 uv tool install ".[com]"        # or just "." without the Excel COM bridge
 ```
 
-Now `excel-mcp` is a standalone command, and every config below can shrink to `"command": "excel-mcp"` with no args. Trade-off: the tool is a snapshot — after pulling or editing the server code, refresh it with `uv tool install ".[com]" --reinstall`. During active development, prefer the `uv --directory ... run` form, which always runs the current code.
+Now `excel-mcp-next` is a standalone command, and every config below can shrink to `"command": "excel-mcp-next"` with no args. Trade-off: the tool is a snapshot — after pulling or editing the server code, refresh it with `uv tool install ".[com]" --reinstall`. During active development, prefer the `uv --directory ... run` form, which always runs the current code.
 
 ## GitHub Copilot in VS Code
 
@@ -38,7 +38,7 @@ Create `.vscode/mcp.json` in the workspace where you want Excel tools:
   "servers": {
     "excel": {
       "command": "uv",
-      "args": ["--directory", "C:/Users/Hp/OneDrive/Desktop/Excel-MCP", "run", "excel-mcp"]
+      "args": ["--directory", "C:/Projects/Excel-MCP", "run", "excel-mcp-next"]
     }
   }
 }
@@ -55,10 +55,10 @@ Two equivalent routes:
 2. **One-liner** from any terminal:
 
    ```sh
-   code --add-mcp "{\"name\":\"excel\",\"command\":\"uv\",\"args\":[\"--directory\",\"C:/Users/Hp/OneDrive/Desktop/Excel-MCP\",\"run\",\"excel-mcp\"]}"
+   code --add-mcp "{\"name\":\"excel\",\"command\":\"uv\",\"args\":[\"--directory\",\"C:/Projects/Excel-MCP\",\"run\",\"excel-mcp-next\"]}"
    ```
 
-Check it's alive: Command Palette → `MCP: List Servers` (or the MCP SERVERS section of the Extensions view) → `excel` should be running with 74 tools. In Copilot Chat, switch to agent mode and ask something like *"create a workbook at C:/temp/test.xlsx with a small table and bold headers"*.
+Check it's alive: Command Palette → `MCP: List Servers` (or the MCP SERVERS section of the Extensions view) → `excel` should be running with 84 tools. In Copilot Chat, switch to agent mode and ask something like *"create a workbook at C:/temp/test.xlsx with a small table and bold headers"*.
 
 If servers don't start at all, make sure the `chat.mcp.enabled` setting hasn't been turned off (it's on by default).
 
@@ -74,7 +74,7 @@ Inside a `copilot` session:
 /mcp add
 ```
 
-Fill in the prompts: name `excel`, type `local`, command `uv`, arguments `--directory, C:/Users/Hp/OneDrive/Desktop/Excel-MCP, run, excel-mcp`, tools `*`. Confirm with `/mcp show`.
+Fill in the prompts: name `excel`, type `local`, command `uv`, arguments `--directory, C:/Projects/Excel-MCP, run, excel-mcp-next`, tools `*`. Confirm with `/mcp show`.
 
 ### Or edit the config file directly
 
@@ -86,14 +86,14 @@ Fill in the prompts: name `excel`, type `local`, command `uv`, arguments `--dire
     "excel": {
       "type": "local",
       "command": "uv",
-      "args": ["--directory", "C:/Users/Hp/OneDrive/Desktop/Excel-MCP", "run", "excel-mcp"],
+      "args": ["--directory", "C:/Projects/Excel-MCP", "run", "excel-mcp-next"],
       "tools": ["*"]
     }
   }
 }
 ```
 
-`"tools": ["*"]` exposes all 74 tools; list specific names instead if you want a narrower surface (e.g. read-only: `["open_workbook", "read_range", "read_sheet", "list_sheets", "get_used_range", "find_in_workbook", "close_workbook"]`).
+`"tools": ["*"]` exposes all 84 tools; list specific names instead if you want a narrower surface (e.g. read-only: `["open_workbook", "read_range", "read_sheet", "list_sheets", "get_used_range", "find_in_workbook", "close_workbook"]`).
 
 Restart `copilot`, then try: *"open C:/reports/sales.xlsx and tell me the used range of each sheet"*. Copilot asks permission before the first tool call unless you've allowed the server for the session.
 
@@ -102,13 +102,13 @@ Restart `copilot`, then try: *"open C:/reports/sales.xlsx and tell me the used r
 Per-project (default — stored privately for you, in this project only):
 
 ```sh
-claude mcp add excel -- uv --directory C:/Users/Hp/OneDrive/Desktop/Excel-MCP run excel-mcp
+claude mcp add excel -- uv --directory C:/Projects/Excel-MCP run excel-mcp-next
 ```
 
 Globally, for every project on this machine, add `--scope user`:
 
 ```sh
-claude mcp add --scope user excel -- uv --directory C:/Users/Hp/OneDrive/Desktop/Excel-MCP run excel-mcp
+claude mcp add --scope user excel -- uv --directory C:/Projects/Excel-MCP run excel-mcp-next
 ```
 
 (There's also `--scope project`, which writes a shareable `.mcp.json` into the current repo — the Claude Code analog of `.vscode/mcp.json`.)
@@ -117,7 +117,7 @@ Verify with `claude mcp list`, or `/mcp` inside a session.
 
 ## Troubleshooting
 
-- **`uv` not found / spawn error** — the client may not inherit your shell PATH. Use the absolute path to uv as the command, e.g. `C:/Users/Hp/.local/bin/uv.exe`, or switch to the `uv tool install` route so the command is `excel-mcp` directly (still PATH-dependent, but `%USERPROFILE%\.local\bin` is what `uv tool update-shell` configures).
+- **`uv` not found / spawn error** — the client may not inherit your shell PATH. Use the absolute path to uv as the command, e.g. `C:/Users/YourName/.local/bin/uv.exe`, or switch to the `uv tool install` route so the command is `excel-mcp-next` directly (still PATH-dependent, but `%USERPROFILE%\.local\bin` is what `uv tool update-shell` configures).
 - **Server starts but no tools appear** — run the command by hand in a terminal; it should sit silently waiting on stdin (that's correct for stdio). If it prints an error instead, fix that first — usually a missing `uv sync`.
 - **Spaces in the clone path** — fine in JSON configs (each arg is its own array element). In shell one-liners, quote the path.
 - **COM tools error with "pywin32 is not installed"** — re-run `uv sync --extra com` (or reinstall the tool with `".[com]"`). They also require desktop Excel; on machines without it, the other 69 tools work normally.

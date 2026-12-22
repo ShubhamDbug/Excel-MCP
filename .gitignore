@@ -1,7 +1,14 @@
+/.venv/
+/artifacts/
+/dist/
+/build/
 __pycache__/
 *.py[cod]
-.venv/
+*.log
+*.jsonl
+*.xlsx
+*.xlsm
+.env
 .pytest_cache/
-build/
-dist/
+.coverage
 *.egg-info/

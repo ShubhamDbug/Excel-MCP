@@ -12,6 +12,7 @@ from pathlib import Path
 from openpyxl import Workbook, load_workbook
 
 from .errors import InvalidPathError, SessionNotFoundError, UnsavedChangesError
+from .storage import authorize, check, commit, version
 
 ALLOWED_SUFFIXES = {".xlsx", ".xlsm"}
 
@@ -28,6 +29,7 @@ def validate_file_path(raw: str, suffixes: set[str], must_exist: bool) -> Path:
             f"Unsupported file type '{path.suffix}'. Supported: "
             f"{', '.join(sorted(suffixes))}"
         )
+    path = authorize(path)
     if must_exist and not path.is_file():
         raise InvalidPathError(f"File not found: {path}")
     if not must_exist and not path.parent.is_dir():
@@ -45,6 +47,7 @@ class Session:
     workbook: Workbook
     path: Path
     dirty: bool = False
+    baseline: bytes | None = None
     opened_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
 
@@ -58,20 +61,25 @@ class SessionManager:
     def open(self, raw_path: str) -> Session:
         path = _validate_path(raw_path, must_exist=True)
         # keep_vba preserves macros; without it, saving an .xlsm strips them
+        baseline = version(path)
         wb = load_workbook(path, keep_vba=path.suffix.lower() == ".xlsm")
-        session = Session(self._new_id(), wb, path)
+        check(path, baseline)
+        session = Session(self._new_id(), wb, path, baseline=baseline)
         self._sessions[session.session_id] = session
         return session
 
     def create(self, raw_path: str, overwrite: bool = False) -> Session:
         path = _validate_path(raw_path, must_exist=False)
-        if path.exists() and not overwrite:
+        baseline = version(path)
+        if baseline is not None and not overwrite:
             raise InvalidPathError(
                 f"File already exists: {path}. Pass overwrite=True to replace it, "
                 "or use open_workbook to edit it."
             )
         wb = Workbook()
-        session = Session(self._new_id(), wb, path, dirty=True)
+        if path.suffix.lower() == ".xlsm":
+            raise InvalidPathError("Create .xlsx files or open an existing macro-enabled .xlsm template.")
+        session = Session(self._new_id(), wb, path, dirty=True, baseline=baseline)
         self._sessions[session.session_id] = session
         return session
 
@@ -83,9 +91,18 @@ class SessionManager:
 
     def save(self, session_id: str, raw_new_path: str | None = None) -> Session:
         session = self.get(session_id)
+        target = session.path
+        expected = session.baseline
         if raw_new_path is not None:
-            session.path = _validate_path(raw_new_path, must_exist=False)
-        session.workbook.save(session.path)
+            target = _validate_path(raw_new_path, must_exist=False)
+            if target.suffix.lower() != session.path.suffix.lower():
+                raise InvalidPathError("Save As must keep the original workbook extension.")
+            expected = None
+        if not session.dirty and raw_new_path is None:
+            check(target, expected)
+            return session
+        session.baseline = commit(target, expected, session.workbook.save)
+        session.path = target
         session.dirty = False
         return session
 
@@ -94,6 +111,10 @@ class SessionManager:
         if session.dirty and not discard_changes:
             raise UnsavedChangesError(session_id, str(session.path))
         del self._sessions[session_id]
+        from .history import history
+        history.undo.pop(session_id, None)
+        history.redo.pop(session_id, None)
+        session.workbook.close()
         return session
 
     def list(self) -> list[Session]:

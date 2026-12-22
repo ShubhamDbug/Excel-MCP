@@ -137,7 +137,7 @@ def read_sheet(session_id: str, sheet: str | None = None, first_row_is_header: b
 
 @mcp.tool()
 def append_rows(session_id: str, values: list[list], sheet: str | None = None) -> dict:
-    """Append rows after the last used row of a sheet (like adding to a table).
+    """Append rows starting in column A after the last used worksheet row. Excel tables are not resized.
 
     values is a list of rows. Omit sheet to use the active sheet.
     """

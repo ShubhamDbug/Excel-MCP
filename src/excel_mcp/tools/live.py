@@ -5,6 +5,8 @@ Like the calc tools, these need Microsoft Excel on Windows plus pywin32
 """
 
 from openpyxl import load_workbook
+import os
+from ..storage import version
 
 from ..app import mcp
 from ..errors import ExcelMCPError, InvalidPathError
@@ -34,7 +36,12 @@ def open_in_excel(session_id: str) -> dict:
                 "Is Microsoft Excel installed on this machine?"
             ) from None
         excel.Visible = True
-        excel.Workbooks.Open(str(session.path))
+        previous = excel.AutomationSecurity
+        try:
+            excel.AutomationSecurity = 3
+            excel.Workbooks.Open(str(session.path), UpdateLinks=0)
+        finally:
+            excel.AutomationSecurity = previous
     finally:
         pythoncom.CoUninitialize()
     return {
@@ -71,12 +78,17 @@ def export_pdf(
     manager.save(session_id)
 
     with hidden_excel() as excel:
-        wb = excel.Workbooks.Open(str(session.path))
+        excel.EnableEvents = False
+        excel.AutomationSecurity = 3
+        excel.ScreenUpdating = False
+        wb = excel.Workbooks.Open(str(session.path), UpdateLinks=0, ReadOnly=True)
         try:
             target = wb.Worksheets(sheet) if sheet is not None else wb
             target.ExportAsFixedFormat(0, str(path))  # 0 = xlTypePDF
         finally:
             wb.Close(SaveChanges=False)
+            target = wb = None
+            del excel
     return {"pdf": str(path), "scope": sheet or "whole workbook"}
 
 
@@ -90,21 +102,24 @@ def run_macro(session_id: str, macro_name: str, args: list | None = None) -> dic
     The workbook is saved after the macro runs. Requires Microsoft Excel on
     Windows (uv sync --extra com), and macros must be trusted for automation.
     """
-    _com_modules()  # fail fast with guidance
     session = manager.get(session_id)
     if session.path.suffix.lower() != ".xlsm":
         raise ExcelMCPError(
             f"'{session.path.name}' is not macro-enabled. Macros need a .xlsm "
-            "file — use save_workbook_as with a .xlsm path first."
+            "file containing the trusted VBA procedure. Open that .xlsm with open_workbook."
         )
+    if os.getenv("EXCEL_MCP_ALLOW_MACROS") != "1":
+        raise ExcelMCPError("MACROS_DISABLED: run_macro requires EXCEL_MCP_ALLOW_MACROS=1 on a trusted server.")
+    _com_modules()
     manager.save(session_id)
 
     with hidden_excel() as excel:
-        wb = excel.Workbooks.Open(str(session.path))
+        wb = excel.Workbooks.Open(str(session.path), UpdateLinks=0)
         try:
-            qualified = f"'{wb.Name}'!{macro_name}"
+            qualified = "'" + wb.Name.replace("'", "''") + "'!" + macro_name
             result = excel.Run(qualified, *(args or []))
             wb.Save()
+            session.baseline = version(session.path)
         except Exception as e:
             raise ExcelMCPError(
                 f"Macro '{macro_name}' failed: {e}. Check the macro name "
@@ -113,6 +128,7 @@ def run_macro(session_id: str, macro_name: str, args: list | None = None) -> dic
             ) from None
         finally:
             wb.Close(SaveChanges=False)
+            del wb, excel
 
     # the macro may have changed the file; refresh the in-memory session
     session.workbook = load_workbook(session.path, keep_vba=True)

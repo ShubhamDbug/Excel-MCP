@@ -214,8 +214,8 @@ wheels = [
 ]
 
 [[package]]
-name = "excel-mcp"
-version = "0.5.0"
+name = "excel-mcp-next"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "mcp", extra = ["cli"] },
@@ -230,12 +230,13 @@ com = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "jsonschema" },
     { name = "pytest" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "mcp", extras = ["cli"], specifier = ">=1.2.0" },
+    { name = "mcp", extras = ["cli"], specifier = ">=1.20,<2" },
     { name = "openpyxl", specifier = ">=3.1.0" },
     { name = "pillow", specifier = ">=10.0.0" },
     { name = "pywin32", marker = "sys_platform == 'win32' and extra == 'com'", specifier = ">=306" },
@@ -243,7 +244,10 @@ requires-dist = [
 provides-extras = ["com"]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=8.0.0" }]
+dev = [
+    { name = "jsonschema", specifier = ">=4.20" },
+    { name = "pytest", specifier = ">=8.0.0" },
+]
 
 [[package]]
 name = "h11"
