@@ -1,7 +1,8 @@
 """Workbook lifecycle tools: open, create, save, close, inspect."""
 
 from ..app import mcp
-from ..session import manager
+from ..errors import InvalidPathError
+from ..session import manager, validate_file_path
 
 
 def _session_info(session) -> dict:
@@ -19,15 +20,15 @@ def _session_info(session) -> dict:
 def open_workbook(path: str) -> dict:
     """Open an existing Excel file (.xlsx or .xlsm) for reading and editing.
 
-    Returns a session_id that every other tool requires. Changes are kept in
-    memory until save_workbook is called. Use an absolute file path.
+    Returns session_id for file tools. Use an absolute path. Save changes with
+    save_workbook. For a workbook open in Excel use live_connect instead.
     """
     return _session_info(manager.open(path))
 
 
 @mcp.tool()
 def create_workbook(path: str, overwrite: bool = False) -> dict:
-    """Create a new Excel workbook at the given absolute path.
+    """Create a new .xlsx workbook at the given absolute path. For VBA, open an existing .xlsm.
 
     The file is not written to disk until save_workbook. Fails if the file
     already exists unless overwrite=True. Returns a session_id for editing.
@@ -44,7 +45,10 @@ def save_workbook(session_id: str) -> dict:
 
 @mcp.tool()
 def save_workbook_as(session_id: str, new_path: str) -> dict:
-    """Save the workbook to a new absolute path; the session then points at that file."""
+    """Save a copy at an unused absolute path and switch the session to it. Keep the same extension. This does not create VBA modules."""
+    target = validate_file_path(new_path, {".xlsx", ".xlsm"}, must_exist=False)
+    if target.exists():
+        raise InvalidPathError(f"File already exists: {target}. Choose a new path.")
     session = manager.save(session_id, new_path)
     return {"saved": True, "path": str(session.path)}
 
@@ -61,7 +65,7 @@ def close_workbook(session_id: str, discard_changes: bool = False) -> dict:
 
 @mcp.tool()
 def list_open_workbooks() -> list[dict]:
-    """List all currently open workbook sessions with their session_ids."""
+    """List file sessions and their session_id values on this server. Excludes desktop Excel windows and live connections."""
     return [_session_info(s) for s in manager.list()]
 
 

@@ -1,0 +1,951 @@
+{
+  "add_chart": {
+    "arguments": {
+      "categories_range": "A2:A4",
+      "chart_type": "bar",
+      "data_range": "B1:B4",
+      "position": "G1",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "anchor",
+      "chart_index",
+      "sheet",
+      "type"
+    ]
+  },
+  "add_comment": {
+    "arguments": {
+      "cell": "A1",
+      "session_id": "<session_id>",
+      "text": "QA"
+    },
+    "returns": [
+      "author",
+      "cell"
+    ]
+  },
+  "add_data_validation": {
+    "arguments": {
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "range": "D2:D4",
+      "session_id": "<session_id>",
+      "validation_type": "list"
+    },
+    "returns": [
+      "range",
+      "validation_type"
+    ]
+  },
+  "add_sheet": {
+    "arguments": {
+      "name": "Temp",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "created",
+      "sheets"
+    ]
+  },
+  "append_rows": {
+    "arguments": {
+      "session_id": "<session_id>",
+      "values": [
+        [
+          "Z",
+          8
+        ]
+      ]
+    },
+    "returns": [
+      "appended_rows",
+      "first_row",
+      "sheet"
+    ]
+  },
+  "apply_conditional_formatting": {
+    "arguments": {
+      "colors": [
+        "red",
+        "green"
+      ],
+      "range": "B2:B4",
+      "rule_type": "color_scale",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "range",
+      "rule_type"
+    ]
+  },
+  "apply_style_preset": {
+    "arguments": {
+      "preset": "header",
+      "range": "A1:B1",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "cells",
+      "formatted",
+      "preset"
+    ]
+  },
+  "auto_fit_columns": {
+    "arguments": {
+      "columns": "A:B",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "sheet",
+      "widths"
+    ]
+  },
+  "clear_range": {
+    "arguments": {
+      "range": "D1",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "cells",
+      "cleared"
+    ]
+  },
+  "close_workbook": {
+    "arguments": {
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "closed",
+      "path"
+    ]
+  },
+  "copy_sheet": {
+    "arguments": {
+      "name": "Scratch",
+      "new_name": "Copy",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "copied",
+      "sheets"
+    ]
+  },
+  "create_workbook": {
+    "arguments": {
+      "path": "C:/QA/sample.xlsx"
+    },
+    "returns": [
+      "active_sheet",
+      "path",
+      "session_id",
+      "sheets",
+      "unsaved_changes"
+    ]
+  },
+  "define_named_range": {
+    "arguments": {
+      "name": "Quantities",
+      "range": "B2:B4",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "name",
+      "refers_to"
+    ]
+  },
+  "delete_chart": {
+    "arguments": {
+      "chart_index": 0,
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "deleted_index",
+      "remaining",
+      "type"
+    ]
+  },
+  "delete_columns": {
+    "arguments": {
+      "column": "B",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "deleted_columns",
+      "from_column",
+      "sheet"
+    ]
+  },
+  "delete_comment": {
+    "arguments": {
+      "cell": "A1",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "deleted_from"
+    ]
+  },
+  "delete_image": {
+    "arguments": {
+      "image_index": 0,
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "deleted_index",
+      "remaining"
+    ]
+  },
+  "delete_named_range": {
+    "arguments": {
+      "name": "Quantities",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "deleted"
+    ]
+  },
+  "delete_rows": {
+    "arguments": {
+      "row": 2,
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "deleted_rows",
+      "from_row",
+      "sheet"
+    ]
+  },
+  "delete_sheet": {
+    "arguments": {
+      "name": "Copy",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "deleted",
+      "sheets"
+    ]
+  },
+  "export_csv": {
+    "arguments": {
+      "csv_path": "C:/QA/sample.csv",
+      "range": "A1:B4",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "exported",
+      "range",
+      "rows"
+    ]
+  },
+  "export_json": {
+    "arguments": {
+      "json_path": "C:/QA/out.json",
+      "range": "A1:B4",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "exported",
+      "range",
+      "records"
+    ]
+  },
+  "export_pdf": {
+    "arguments": {
+      "pdf_path": "C:/QA/out.pdf",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "pdf",
+      "scope"
+    ]
+  },
+  "fill_formula": {
+    "arguments": {
+      "formula": "=B2*2",
+      "range": "C2:C4",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "cells",
+      "filled",
+      "origin_formula"
+    ]
+  },
+  "find_in_workbook": {
+    "arguments": {
+      "query": "Z",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "count",
+      "matches",
+      "truncated"
+    ]
+  },
+  "format_as_table": {
+    "arguments": {
+      "range": "A1:B4",
+      "session_id": "<session_id>",
+      "table_name": "Orders"
+    },
+    "returns": [
+      "range",
+      "style",
+      "table"
+    ]
+  },
+  "freeze_panes": {
+    "arguments": {
+      "cell": "A2",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "frozen_at",
+      "sheet"
+    ]
+  },
+  "get_cell_format": {
+    "arguments": {
+      "cell": "B2",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "alignment",
+      "borders",
+      "cell",
+      "column_width",
+      "fill_color",
+      "font",
+      "merged_range",
+      "number_format",
+      "row_height"
+    ]
+  },
+  "get_comments": {
+    "arguments": {
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "comments",
+      "count",
+      "sheet"
+    ]
+  },
+  "get_formula": {
+    "arguments": {
+      "cell": "C4",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "cell",
+      "formula",
+      "is_formula"
+    ]
+  },
+  "get_used_range": {
+    "arguments": {
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "columns",
+      "rows",
+      "sheet",
+      "used_range"
+    ]
+  },
+  "get_workbook_info": {
+    "arguments": {
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "active_sheet",
+      "path",
+      "session_id",
+      "sheet_details",
+      "sheets",
+      "unsaved_changes"
+    ]
+  },
+  "history_status": {
+    "arguments": {
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "redo_available",
+      "undo_available"
+    ]
+  },
+  "import_csv": {
+    "arguments": {
+      "csv_path": "C:/QA/sample.csv",
+      "session_id": "<session_id>",
+      "sheet": "Scratch",
+      "start_cell": "A1"
+    },
+    "returns": [
+      "columns",
+      "imported_rows",
+      "into",
+      "sheet"
+    ]
+  },
+  "insert_columns": {
+    "arguments": {
+      "column": "B",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "before_column",
+      "inserted_columns",
+      "sheet"
+    ]
+  },
+  "insert_image": {
+    "arguments": {
+      "cell": "H2",
+      "image_path": "C:/QA/qa.png",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "anchor",
+      "height_px",
+      "image_index",
+      "width_px"
+    ]
+  },
+  "insert_rows": {
+    "arguments": {
+      "row": 2,
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "before_row",
+      "inserted_rows",
+      "sheet"
+    ]
+  },
+  "list_charts": {
+    "arguments": {
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "charts",
+      "count",
+      "sheet"
+    ]
+  },
+  "list_images": {
+    "arguments": {
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "count",
+      "images",
+      "sheet"
+    ]
+  },
+  "list_named_ranges": {
+    "arguments": {
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "count",
+      "named_ranges"
+    ]
+  },
+  "list_open_workbooks": {
+    "arguments": {},
+    "returns": [
+      "result"
+    ]
+  },
+  "list_sheets": {
+    "arguments": {
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "result"
+    ]
+  },
+  "live_connect": {
+    "arguments": {
+      "path": "C:/QA/copy.xlsx"
+    },
+    "returns": [
+      "connection_id",
+      "path",
+      "sheets"
+    ]
+  },
+  "live_disconnect": {
+    "arguments": {
+      "connection_id": "<connection_id>"
+    },
+    "returns": [
+      "disconnected"
+    ]
+  },
+  "live_read_range": {
+    "arguments": {
+      "connection_id": "<connection_id>",
+      "range": "J1:K1",
+      "sheet": "Sheet"
+    },
+    "returns": [
+      "formulas",
+      "range",
+      "sheet",
+      "values"
+    ]
+  },
+  "live_redo": {
+    "arguments": {
+      "connection_id": "<connection_id>"
+    },
+    "returns": [
+      "redo_available",
+      "restored",
+      "undo_available"
+    ]
+  },
+  "live_status": {
+    "arguments": {
+      "connection_id": "<connection_id>"
+    },
+    "returns": [
+      "path",
+      "redo_available",
+      "undo_available",
+      "workbook"
+    ]
+  },
+  "live_undo": {
+    "arguments": {
+      "connection_id": "<connection_id>"
+    },
+    "returns": [
+      "redo_available",
+      "restored",
+      "undo_available"
+    ]
+  },
+  "live_write_range": {
+    "arguments": {
+      "connection_id": "<connection_id>",
+      "range": "J1:K1",
+      "sheet": "Sheet",
+      "values": [
+        [
+          12,
+          "=J1*2"
+        ]
+      ]
+    },
+    "returns": [
+      "cells",
+      "undo_available",
+      "written"
+    ]
+  },
+  "merge_cells": {
+    "arguments": {
+      "range": "E1:F1",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "merged"
+    ]
+  },
+  "open_in_excel": {
+    "arguments": {
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "note",
+      "opened"
+    ]
+  },
+  "open_workbook": {
+    "arguments": {
+      "path": "C:/QA/sample.xlsx"
+    },
+    "returns": [
+      "active_sheet",
+      "path",
+      "session_id",
+      "sheets",
+      "unsaved_changes"
+    ]
+  },
+  "protect_sheet": {
+    "arguments": {
+      "session_id": "<session_id>",
+      "sheet": "Sheet"
+    },
+    "returns": [
+      "allows",
+      "password_set",
+      "protected",
+      "sheet"
+    ]
+  },
+  "read_calculated_range": {
+    "arguments": {
+      "range": "C2:C4",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "from_last_save",
+      "range",
+      "truncated",
+      "values"
+    ]
+  },
+  "read_cell": {
+    "arguments": {
+      "cell": "B2",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "range",
+      "value"
+    ]
+  },
+  "read_range": {
+    "arguments": {
+      "range": "A1:B5",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "range",
+      "truncated",
+      "values"
+    ]
+  },
+  "read_sheet": {
+    "arguments": {
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "range",
+      "truncated",
+      "values"
+    ]
+  },
+  "recalculate_workbook": {
+    "arguments": {
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "hint",
+      "recalculated"
+    ]
+  },
+  "redo_change": {
+    "arguments": {
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "redo_available",
+      "restored",
+      "undo_available"
+    ]
+  },
+  "remove_duplicates": {
+    "arguments": {
+      "has_header": true,
+      "range": "A1:B5",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "range",
+      "remaining",
+      "removed"
+    ]
+  },
+  "remove_hyperlink": {
+    "arguments": {
+      "cell": "D1",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "cell",
+      "hyperlink"
+    ]
+  },
+  "rename_sheet": {
+    "arguments": {
+      "name": "Temp",
+      "new_name": "Scratch",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "renamed",
+      "sheets"
+    ]
+  },
+  "replace_in_range": {
+    "arguments": {
+      "find": "Z",
+      "range": "A2:A4",
+      "replace": "C",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "cells_changed",
+      "range"
+    ]
+  },
+  "run_macro": {
+    "arguments": {
+      "args": [
+        41
+      ],
+      "macro_name": "QA_Add",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "macro",
+      "result",
+      "session_reloaded"
+    ]
+  },
+  "save_workbook": {
+    "arguments": {
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "path",
+      "saved"
+    ]
+  },
+  "save_workbook_as": {
+    "arguments": {
+      "new_path": "C:/QA/copy.xlsx",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "path",
+      "saved"
+    ]
+  },
+  "set_active_sheet": {
+    "arguments": {
+      "name": "Sheet",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "active_sheet"
+    ]
+  },
+  "set_alignment": {
+    "arguments": {
+      "horizontal": "center",
+      "range": "B2:B4",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "cells",
+      "formatted"
+    ]
+  },
+  "set_auto_filter": {
+    "arguments": {
+      "range": "A1:B4",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "auto_filter",
+      "sheet"
+    ]
+  },
+  "set_borders": {
+    "arguments": {
+      "range": "B2:B4",
+      "session_id": "<session_id>",
+      "style": "thin"
+    },
+    "returns": [
+      "cells",
+      "formatted"
+    ]
+  },
+  "set_cell_locked": {
+    "arguments": {
+      "locked": false,
+      "range": "B2:B4",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "cells",
+      "locked",
+      "range"
+    ]
+  },
+  "set_column_width": {
+    "arguments": {
+      "columns": "A",
+      "session_id": "<session_id>",
+      "width": 18
+    },
+    "returns": [
+      "columns",
+      "sheet",
+      "width"
+    ]
+  },
+  "set_fill_color": {
+    "arguments": {
+      "color": "yellow",
+      "range": "B2:B4",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "cells",
+      "formatted"
+    ]
+  },
+  "set_font": {
+    "arguments": {
+      "bold": true,
+      "range": "B2:B4",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "cells",
+      "formatted"
+    ]
+  },
+  "set_formula": {
+    "arguments": {
+      "cell": "C2",
+      "formula": "=B2*2",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "cell",
+      "formula"
+    ]
+  },
+  "set_hyperlink": {
+    "arguments": {
+      "cell": "D1",
+      "session_id": "<session_id>",
+      "url": "https://example.org"
+    },
+    "returns": [
+      "cell",
+      "display",
+      "url"
+    ]
+  },
+  "set_number_format": {
+    "arguments": {
+      "number_format": "integer",
+      "range": "B2:B4",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "cells",
+      "formatted",
+      "number_format"
+    ]
+  },
+  "set_row_height": {
+    "arguments": {
+      "height": 24,
+      "rows": "1",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "height",
+      "rows",
+      "sheet"
+    ]
+  },
+  "sort_range": {
+    "arguments": {
+      "by_column": "A",
+      "has_header": true,
+      "range": "A1:B5",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "by_column",
+      "descending",
+      "rows",
+      "sorted"
+    ]
+  },
+  "undo_change": {
+    "arguments": {
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "redo_available",
+      "restored",
+      "undo_available"
+    ]
+  },
+  "unmerge_cells": {
+    "arguments": {
+      "range": "E1:F1",
+      "session_id": "<session_id>"
+    },
+    "returns": [
+      "unmerged"
+    ]
+  },
+  "unprotect_sheet": {
+    "arguments": {
+      "session_id": "<session_id>",
+      "sheet": "Sheet"
+    },
+    "returns": [
+      "protected",
+      "sheet"
+    ]
+  },
+  "write_cell": {
+    "arguments": {
+      "cell": "B2",
+      "session_id": "<session_id>",
+      "value": 5
+    },
+    "returns": [
+      "value",
+      "written"
+    ]
+  },
+  "write_range": {
+    "arguments": {
+      "session_id": "<session_id>",
+      "start_cell": "A1",
+      "values": [
+        [
+          "Name",
+          "Qty"
+        ],
+        [
+          "B",
+          2
+        ],
+        [
+          "A",
+          1
+        ],
+        [
+          "A",
+          1
+        ]
+      ]
+    },
+    "returns": [
+      "columns",
+      "rows",
+      "written"
+    ]
+  }
+}

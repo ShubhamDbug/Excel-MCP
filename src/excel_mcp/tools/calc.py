@@ -16,6 +16,7 @@ from ..app import mcp
 from ..errors import ExcelMCPError
 from ..ranges import parse_range
 from ..session import manager
+from ..storage import version
 from .data import _to_json_value, apply_read_cap
 
 
@@ -57,6 +58,7 @@ def hidden_excel():
             yield excel
         finally:
             excel.Quit()
+            del excel
     finally:
         pythoncom.CoUninitialize()
 
@@ -76,10 +78,15 @@ def recalculate_workbook(session_id: str) -> dict:
     session = manager.save(session_id)  # Excel must see the latest edits
 
     with hidden_excel() as excel:
-        wb = excel.Workbooks.Open(str(session.path))
-        excel.CalculateFullRebuild()
-        wb.Save()
-        wb.Close(SaveChanges=False)
+        excel.AutomationSecurity = 3
+        wb = excel.Workbooks.Open(str(session.path), UpdateLinks=0)
+        try:
+            excel.CalculateFullRebuild()
+            wb.Save()
+            session.baseline = version(session.path)
+        finally:
+            wb.Close(SaveChanges=False)
+            del wb, excel
 
     return {
         "recalculated": str(session.path),

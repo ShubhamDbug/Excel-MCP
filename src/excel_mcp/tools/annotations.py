@@ -60,6 +60,8 @@ def delete_comment(session_id: str, cell: str) -> dict:
             f"{', '.join(commented) or 'none'}"
         )
     c.comment = None
+    if not session.workbook.vba_archive and not any(x.comment for x in rng.sheet._cells.values()):
+        rng.sheet.legacy_drawing = None
     session.dirty = True
     return {"deleted_from": rng.a1}
 
